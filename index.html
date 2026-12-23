@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Učíme se česky — Учим чешский</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #F5F0E8;
+    --surface: #FFFFFF;
+    --accent: #2B6CB0;
+    --accent2: #38A169;
+    --warm: #C05621;
+    --text: #1A202C;
+    --text-soft: #4A5568;
+    --border: #E2D9CA;
+    --avatar-bg: #EBF8FF;
+    --shadow: 0 4px 20px rgba(0,0,0,0.10);
+    --radius: 18px;
+    --font: 'Nunito', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .header-flag { font-size: 28px; }
+  .header-title { flex: 1; }
+  .header-title h1 { font-size: 18px; font-weight: 800; line-height: 1.1; }
+  .header-title p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .header-progress { text-align: right; }
+  .header-progress .xp { font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-soft);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 16px; }
+  .screen.active { display: block; }
+
+  /* ── AVATAR ── */
+  .avatar-section {
+    background: var(--avatar-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: var(--shadow);
+    border: 1px solid #BEE3F8;
+  }
+  .avatar-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 12px;
+  }
+  .avatar-face {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FED7AA, #FBBF24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s;
+  }
+  .avatar-face.speaking {
+    animation: speakPulse 0.4s ease-in-out infinite alternate;
+  }
+  @keyframes speakPulse {
+    from { transform: scale(1); box-shadow: 0 4px 15px rgba(43,108,176,0.3); }
+    to { transform: scale(1.04); box-shadow: 0 6px 25px rgba(43,108,176,0.5); }
+  }
+  .avatar-rings {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    opacity: 0;
+    transform: scale(1);
+  }
+  .avatar-face.speaking ~ .avatar-rings {
+    animation: ringPulse 1s ease-out infinite;
+  }
+  @keyframes ringPulse {
+    0% { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+  .avatar-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .avatar-role { font-size: 13px; color: var(--text-soft); margin-bottom: 12px; }
+
+  .speech-bubble {
+    background: white;
+    border: 2px solid #BEE3F8;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    width: 100%;
+    min-height: 60px;
+    position: relative;
+    text-align: left;
+  }
+  .speech-bubble .cz-text { font-weight: 700; color: var(--accent); font-size: 16px; }
+  .speech-bubble .ru-text { color: var(--text-soft); font-size: 13px; margin-top: 4px; }
+  .typing-dots span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: dotBounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotBounce {
+    0%,80%,100% { transform: translateY(0); opacity: 0.5; }
+    40% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* ── TOPIC BUTTONS ── */
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .topic-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .topic-btn:hover, .topic-btn.active {
+    border-color: var(--accent);
+    background: var(--avatar-bg);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(43,108,176,0.15);
+  }
+  .topic-btn .t-icon { font-size: 28px; margin-bottom: 6px; }
+  .topic-btn .t-cz { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .topic-btn .t-ru { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  /* ── CONTROL BUTTONS ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #2C5282; }
+  .btn-success { background: var(--accent2); color: white; }
+  .btn-success:hover { background: #276749; }
+  .btn-warm { background: var(--warm); color: white; }
+  .btn-warm:hover { background: #9C4221; }
+  .btn-ghost { background: var(--surface); color: var(--text); border: 2px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-mic {
+    width: 70px; height: 70px;
+    min-width: unset;
+    flex: none;
+    border-radius: 50%;
+    font-size: 28px;
+    padding: 0;
+    background: var(--warm);
+    color: white;
+    box-shadow: 0 4px 15px rgba(192,86,33,0.4);
+  }
+  .btn-mic.recording {
+    background: #E53E3E;
+    animation: micPulse 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes micPulse {
+    from { box-shadow: 0 4px 15px rgba(229,62,62,0.4); }
+    to { box-shadow: 0 4px 30px rgba(229,62,62,0.7); }
+  }
+
+  /* ── USER INPUT ── */
+  .user-input-area {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .recognized-text {
+    min-height: 50px;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .recognized-text.placeholder { color: var(--text-soft); font-style: italic; }
+
+  .mic-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .mic-label { font-size: 13px; color: var(--text-soft); text-align: center; }
+
+  /* ── FEEDBACK ── */
+  .feedback-box {
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    display: none;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .feedback-box.success {
+    display: block;
+    background: #F0FFF4;
+    border: 2px solid #9AE6B4;
+    color: #22543D;
+  }
+  .feedback-box.error {
+    display: block;
+    background: #FFF5F5;
+    border: 2px solid #FEB2B2;
+    color: #742A2A;
+  }
+  .feedback-box.info {
+    display: block;
+    background: #EBF8FF;
+    border: 2px solid #90CDF4;
+    color: #1A365D;
+  }
+  .feedback-box h4 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+
+  /* ── PRONUNCIATION ── */
+  .pronun-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .pronun-card .cz-word {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+  }
+  .pronun-card .transcription {
+    font-size: 14px;
+    color: var(--text-soft);
+    text-align: center;
+    margin-bottom: 4px;
+    font-style: italic;
+  }
+  .pronun-card .ru-meaning {
+    font-size: 14px;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .speed-btns {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .speed-btn {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .speed-btn:hover, .speed-btn.active { border-color: var(--accent); color: var(--accent); background: var(--avatar-bg); }
+  .speed-btn .speed-icon { font-size: 18px; display: block; margin-bottom: 3px; }
+
+  .syllables {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .syllable {
+    background: var(--avatar-bg);
+    border: 2px solid #BEE3F8;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .syllable:hover { background: var(--accent); color: white; }
+  .syllable.stressed { border-color: var(--warm); color: var(--warm); background: #FFF5F0; }
+
+  /* ── TASK SECTION ── */
+  .task-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--accent);
+  }
+  .task-card .task-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .task-card .task-text {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .task-card .task-hint {
+    font-size: 13px;
+    color: var(--text-soft);
+    font-style: italic;
+  }
+
+  /* ── PHRASEBOOK ── */
+  .phrase-group {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .phrase-group-title {
+    background: var(--accent);
+    color: white;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .phrase-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .phrase-item:last-child { border-bottom: none; }
+  .phrase-texts { flex: 1; }
+  .phrase-cz { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .phrase-ru { font-size: 13px; color: var(--text-soft); margin-top: 2px; }
+  .phrase-play {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--avatar-bg);
+    color: var(--accent);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .phrase-play:hover { background: var(--accent); color: white; }
+
+  /* ── PROGRESS ── */
+  .progress-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .progress-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .progress-bar-wrap { background: var(--border); border-radius: 10px; height: 12px; overflow: hidden; margin-bottom: 6px; }
+  .progress-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.6s ease; }
+  .progress-label { font-size: 12px; color: var(--text-soft); }
+
+  .stats-row { display: flex; gap: 10px; margin-top: 14px; }
+  .stat-box { flex: 1; text-align: center; background: var(--bg); border-radius: 12px; padding: 12px 8px; }
+  .stat-num { font-size: 24px; font-weight: 800; color: var(--accent); }
+  .stat-lbl { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  /* ── SPINNER ── */
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #2D3748;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SELECTION ── */
+  .dialog-history {
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .msg {
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 85%;
+  }
+  .msg.tutor {
+    background: var(--avatar-bg);
+    border: 1px solid #BEE3F8;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.student {
+    background: var(--accent);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg .msg-cz { font-weight: 700; }
+  .msg .msg-ru { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-flag">🇨🇿</div>
+  <div class="header-title">
+    <h1>Učíme se česky</h1>
+    <p>Ваш личный репетитор чешского</p>
+  </div>
+  <div class="header-progress">
+    <div class="xp" id="xpDisplay">⭐ 0 XP</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showScreen('dialog')">💬 Диалог</div>
+  <div class="tab" onclick="showScreen('pronun')">🔊 Произношение</div>
+  <div class="tab" onclick="showScreen('task')">📝 Задание</div>
+  <div class="tab" onclick="showScreen('phrases')">📖 Разговорник</div>
+  <div class="tab" onclick="showScreen('progress')">📊 Прогресс</div>
+</div>
+
+<!-- ══════════════ DIALOG SCREEN ══════════════ -->
+<div class="screen active" id="screen-dialog">
+  <div class="avatar-section">
+    <div class="avatar-wrap">
+      <div class="avatar-face" id="avatarFace">👩‍🏫</div>
+      <div class="avatar-rings"></div>
+    </div>
+    <div class="avatar-name">Kateřina</div>
+    <div class="avatar-role">Ваш репетитор чешского языка</div>
+    <div class="speech-bubble" id="speechBubble">
+      <div class="cz-text">Dobrý den! Jsem Kateřina.</div>
+      <div class="ru-text">Добрый день! Я Катержина.</div>
+    </div>
+  </div>
+
+  <div class="section-title">🎯 Выберите тему разговора</div>
+  <div class="topics-grid">
+    <div class="topic-btn" onclick="startDialog('greeting', this)">
+      <div class="t-icon">👋</div>
+      <div class="t-cz">Pozdravy</div>
+      <div class="t-ru">Приветствия</div>
+    </div>
+    <div class="topic-btn" onclick="startDialog('shop', this)">
+      <div class="t-icon">🛒</div>
+      <div class="t-cz">V obchodě</div>
+      <div class="t-ru">В магазине</div>
+    </div>
+    <div class="topic-btn" onclick="startDialog('doctor', this)">
+      <div class="t-icon">🏥</div>
+      <div class="t-cz">U lékaře</div>
+      <div class="t-ru">У врача</div>
+    </div>
+    <div class="topic-btn" onclick="startDialog('transport', this)">
+      <div class="t-icon">🚌</div>
+      <div class="t-cz">Doprava</div>
+      <div class="t-ru">Транспорт</div>
+    </div>
+    <div class="topic-btn" onclick="startDialog('family', this)">
+      <div class="t-icon">👨‍👩‍👧</div>
+      <div class="t-cz">Rodina</div>
+      <div class="t-ru">Семья</div>
+    </div>
+    <div class="topic-btn" onclick="startDialog('weather', this)">
+      <div class="t-icon">🌤️</div>
+      <div class="t-cz">Počasí</div>
+      <div class="t-ru">Погода</div>
+    </div>
+  </div>
+
+  <div id="dialogHistory" class="dialog-history" style="display:none;"></div>
+
+  <div class="user-input-area" id="inputArea" style="display:none;">
+    <div id="recognizedText" class="recognized-text placeholder">Нажмите на микрофон и говорите по-чешски...</div>
+    <div class="mic-row">
+      <button class="btn btn-ghost" onclick="repeatLastPhrase()" style="flex:none;width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;">🔄</button>
+      <div style="text-align:center;">
+        <button class="btn-mic" id="micBtn" onclick="toggleMic()">🎤</button>
+        <div class="mic-label" id="micLabel">Нажмите для ответа</div>
+      </div>
+      <button class="btn btn-ghost" onclick="sendTextAnswer()" style="flex:none;width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;">✅</button>
+    </div>
+  </div>
+
+  <div id="dialogFeedback" class="feedback-box"></div>
+
+  <div class="controls" id="dialogControls" style="display:none;">
+    <button class="btn btn-primary" onclick="continueDialog()">Продолжить ➡️</button>
+    <button class="btn btn-ghost" onclick="endDialog()">Завершить</button>
+  </div>
+</div>
+
+<!-- ══════════════ PRONUNCIATION SCREEN ══════════════ -->
+<div class="screen" id="screen-pronun">
+  <div class="section-title">🔊 Тренировка произношения</div>
+  <p style="font-size:14px;color:var(--text-soft);margin-bottom:14px;">Чешские звуки, которые трудны для русских. Слушайте в разном темпе и повторяйте!</p>
+
+  <div id="pronunCard" class="pronun-card">
+    <div class="cz-word" id="pronunWord">Načítám...</div>
+    <div class="transcription" id="pronunTrans"></div>
+    <div class="ru-meaning" id="pronunMeaning"></div>
+    <div class="syllables" id="pronunSyllables"></div>
+
+    <div class="speed-btns">
+      <button class="speed-btn" onclick="playPronun(0.5)">
+        <span class="speed-icon">🐢</span>Очень медленно
+      </button>
+      <button class="speed-btn" onclick="playPronun(0.75)">
+        <span class="speed-icon">🚶</span>Медленно
+      </button>
+      <button class="speed-btn" onclick="playPronun(1.0)">
+        <span class="speed-icon">🏃</span>Нормально
+      </button>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" onclick="playPronun(1.0)">▶ Слушать</button>
+      <button class="btn-mic" id="pronunMicBtn" onclick="togglePronunMic()" style="width:52px;height:52px;font-size:22px;">🎤</button>
+    </div>
+    <div id="pronunFeedback" class="feedback-box" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-ghost" onclick="prevWord()">⬅ Назад</button>
+    <button class="btn btn-primary" onclick="nextWord()">Следующее ➡</button>
+  </div>
+
+  <div class="section-title" style="margin-top:8px;">📝 Правила чешского произношения</div>
+  <div class="pronun-card">
+    <div style="font-size:14px;line-height:1.8;">
+      <strong>Ударение</strong> — всегда на первом слоге<br>
+      <strong>Č</strong> — как «ч» в слове «чай»<br>
+      <strong>Š</strong> — как «ш» в слове «шум»<br>
+      <strong>Ž</strong> — как «ж» в слове «жук»<br>
+      <strong>Ř</strong> — особый звук: «р» + «ж» одновременно<br>
+      <strong>Ch</strong> — как «х» в слове «хлеб»<br>
+      <strong>á, é, í, ó, ú/ů</strong> — долгие гласные (тянуть!)<br>
+      <strong>c</strong> — как «ц» в слове «цирк»<br>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TASK SCREEN ══════════════ -->
+<div class="screen" id="screen-task">
+  <div class="section-title">📝 Задание на рассказ</div>
+
+  <div id="taskCard" class="task-card">
+    <div class="task-label">🎯 Ваше задание</div>
+    <div class="task-text" id="taskText">Нажмите кнопку, чтобы получить задание</div>
+    <div class="task-hint" id="taskHint"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" onclick="getNewTask()">🎲 Новое задание</button>
+    <button class="btn btn-warm" onclick="playTaskTTS()" id="taskPlayBtn">▶ Слушать</button>
+  </div>
+
+  <div class="user-input-area">
+    <div style="font-size:13px;font-weight:700;color:var(--text-soft);margin-bottom:6px;">Ваш ответ (голосом или текстом):</div>
+    <div id="taskRecognized" class="recognized-text placeholder">Говорите по-чешски или напишите ответ...</div>
+    <textarea id="taskTextInput" placeholder="Или введите текст здесь..." 
+      style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font);font-size:14px;resize:vertical;min-height:80px;color:var(--text);background:var(--bg);"></textarea>
+    <div class="mic-row">
+      <button class="btn-mic" id="taskMicBtn" onclick="toggleTaskMic()" style="width:56px;height:56px;font-size:24px;">🎤</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-success" onclick="checkTaskAnswer()">✅ Проверить ответ</button>
+  </div>
+
+  <div id="taskFeedback" class="feedback-box"></div>
+</div>
+
+<!-- ══════════════ PHRASEBOOK SCREEN ══════════════ -->
+<div class="screen" id="screen-phrases">
+  <div class="section-title">📖 Разговорник</div>
+  <p style="font-size:14px;color:var(--text-soft);margin-bottom:14px;">Нажмите ▶ чтобы услышать фразу</p>
+
+  <div class="phrase-group">
+    <div class="phrase-group-title">👋 Приветствия и прощания</div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Dobrý den!</div><div class="phrase-ru">Добрый день!</div></div><button class="phrase-play" onclick="speak('Dobrý den', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Dobré ráno!</div><div class="phrase-ru">Доброе утро!</div></div><button class="phrase-play" onclick="speak('Dobré ráno', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Dobrý večer!</div><div class="phrase-ru">Добрый вечер!</div></div><button class="phrase-play" onclick="speak('Dobrý večer', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Na shledanou!</div><div class="phrase-ru">До свидания!</div></div><button class="phrase-play" onclick="speak('Na shledanou', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Jak se máte?</div><div class="phrase-ru">Как вы поживаете?</div></div><button class="phrase-play" onclick="speak('Jak se máte', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Mám se dobře.</div><div class="phrase-ru">Я чувствую себя хорошо.</div></div><button class="phrase-play" onclick="speak('Mám se dobře', 1.0)">▶</button></div>
+  </div>
+
+  <div class="phrase-group">
+    <div class="phrase-group-title">🛒 В магазине</div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Kolik to stojí?</div><div class="phrase-ru">Сколько это стоит?</div></div><button class="phrase-play" onclick="speak('Kolik to stojí', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Prosím jedno kilo jablek.</div><div class="phrase-ru">Пожалуйста, один килограмм яблок.</div></div><button class="phrase-play" onclick="speak('Prosím jedno kilo jablek', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Kde je pokladna?</div><div class="phrase-ru">Где касса?</div></div><button class="phrase-play" onclick="speak('Kde je pokladna', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Mohu platit kartou?</div><div class="phrase-ru">Можно оплатить картой?</div></div><button class="phrase-play" onclick="speak('Mohu platit kartou', 1.0)">▶</button></div>
+  </div>
+
+  <div class="phrase-group">
+    <div class="phrase-group-title">🏥 У врача</div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Potřebuji doktora.</div><div class="phrase-ru">Мне нужен врач.</div></div><button class="phrase-play" onclick="speak('Potřebuji doktora', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Bolí mě hlava.</div><div class="phrase-ru">У меня болит голова.</div></div><button class="phrase-play" onclick="speak('Bolí mě hlava', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Mám alergii.</div><div class="phrase-ru">У меня аллергия.</div></div><button class="phrase-play" onclick="speak('Mám alergii', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Zavolejte záchranku!</div><div class="phrase-ru">Вызовите скорую помощь!</div></div><button class="phrase-play" onclick="speak('Zavolejte záchranku', 1.0)">▶</button></div>
+  </div>
+
+  <div class="phrase-group">
+    <div class="phrase-group-title">🚌 Транспорт</div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Kde je zastávka?</div><div class="phrase-ru">Где остановка?</div></div><button class="phrase-play" onclick="speak('Kde je zastávka', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Jeden lístek, prosím.</div><div class="phrase-ru">Один билет, пожалуйста.</div></div><button class="phrase-play" onclick="speak('Jeden lístek, prosím', 1.0)">▶</button></div>
+    <div class="phrase-item"><div class="phrase-texts"><div class="phrase-cz">Jak se dostanu na náměstí?</div><div class="phrase-ru">Как мне добраться до площади?</div></div><button class="phrase-play" onclick="speak('Jak se dostanu na náměstí', 1.0)">▶</button></div>
+  </div>
+</div>
+
+<!-- ══════════════ PROGRESS SCREEN ══════════════ -->
+<div class="screen" id="screen-progress">
+  <div class="section-title">📊 Ваш прогресс</div>
+
+  <div class="progress-card">
+    <div class="progress-title">🌟 Общий прогресс</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="totalBar" style="width:0%"></div></div>
+    <div class="progress-label" id="totalLabel">Начинаем!</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="stat-xp">0</div><div class="stat-lbl">Очки XP</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-dialogs">0</div><div class="stat-lbl">Диалогов</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-tasks">0</div><div class="stat-lbl">Заданий</div></div>
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-title">🎯 Диалоги по темам</div>
+    <div id="topicProgress"></div>
+  </div>
+
+  <div class="progress-card" style="background:linear-gradient(135deg,#EBF8FF,#F0FFF4);border:2px solid #BEE3F8;">
+    <div class="progress-title">💡 Совет дня</div>
+    <div id="dailyTip" style="font-size:14px;line-height:1.7;color:var(--text-soft);">
+      Практикуйтесь каждый день хотя бы 15 минут! Регулярность важнее длительности. 
+      Слушайте чешское радио или смотрите чешские сериалы — даже если не понимаете, ухо привыкнет к звукам.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const state = {
+  xp: 0,
+  dialogsCompleted: 0,
+  tasksCompleted: 0,
+  currentTopic: null,
+  dialogStep: 0,
+  dialogMessages: [],
+  isLoading: false,
+  recognition: null,
+  isRecording: false,
+  synth: window.speechSynthesis,
+  currentVoice: null,
+  pronunIndex: 0,
+  currentTask: null
+};
+
+// Czech pronunciation words list
+const pronunWords = [
+  { word: "Čeština", trans: "[češ-ti-na]", meaning: "Чешский язык", syllables: ["Češ", "ti", "na"], stressed: 0 },
+  { word: "Řeka", trans: "[ře-ka]", meaning: "Река", syllables: ["Ře", "ka"], stressed: 0 },
+  { word: "Žába", trans: "[žá-ba]", meaning: "Лягушка", syllables: ["Žá", "ba"], stressed: 0 },
+  { word: "Švestka", trans: "[švest-ka]", meaning: "Слива", syllables: ["Švest", "ka"], stressed: 0 },
+  { word: "Děkuji", trans: "[ďe-ku-ji]", meaning: "Спасибо", syllables: ["Dě", "ku", "ji"], stressed: 0 },
+  { word: "Prosím", trans: "[pro-sím]", meaning: "Пожалуйста", syllables: ["Pro", "sím"], stressed: 0 },
+  { word: "Zdraví", trans: "[zdra-ví]", meaning: "Здоровье", syllables: ["Zdra", "ví"], stressed: 0 },
+  { word: "Přítel", trans: "[příj-tel]", meaning: "Друг", syllables: ["Pří", "tel"], stressed: 0 },
+  { word: "Česko", trans: "[čes-ko]", meaning: "Чехия", syllables: ["Čes", "ko"], stressed: 0 },
+  { word: "Město", trans: "[měs-to]", meaning: "Город", syllables: ["Měs", "to"], stressed: 0 },
+  { word: "Náměstí", trans: "[ná-měs-tí]", meaning: "Площадь", syllables: ["Ná", "měs", "tí"], stressed: 0 },
+  { word: "Tramvaj", trans: "[tram-vaj]", meaning: "Трамвай", syllables: ["Tram", "vaj"], stressed: 0 },
+];
+
+const topicNames = {
+  greeting: 'Приветствия', shop: 'В магазине',
+  doctor: 'У врача', transport: 'Транспорт',
+  family: 'Семья', weather: 'Погода'
+};
+
+// ══════════════════════════════════════════════
+// SCREEN NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const tabMap = { dialog: 0, pronun: 1, task: 2, phrases: 3, progress: 4 };
+  tabs[tabMap[name]].classList.add('active');
+  if (name === 'progress') updateProgressScreen();
+  if (name === 'pronun') renderPronunCard();
+}
+
+// ══════════════════════════════════════════════
+// TTS (Text-to-Speech)
+// ══════════════════════════════════════════════
+function initVoice() {
+  const voices = state.synth.getVoices();
+  // Try Czech voice
+  state.currentVoice = voices.find(v => v.lang.startsWith('cs')) || 
+                       voices.find(v => v.lang.startsWith('sk')) ||
+                       voices.find(v => v.lang.startsWith('pl')) ||
+                       null;
+}
+
+window.speechSynthesis.onvoiceschanged = initVoice;
+initVoice();
+
+function speak(text, rate = 1.0, onEnd = null) {
+  state.synth.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'cs-CZ';
+  utter.rate = rate;
+  utter.pitch = 1.05;
+  if (state.currentVoice) utter.voice = state.currentVoice;
+  utter.onstart = () => {
+    document.getElementById('avatarFace').classList.add('speaking');
+  };
+  utter.onend = () => {
+    document.getElementById('avatarFace').classList.remove('speaking');
+    if (onEnd) onEnd();
+  };
+  utter.onerror = () => {
+    document.getElementById('avatarFace').classList.remove('speaking');
+  };
+  state.synth.speak(utter);
+}
+
+// ══════════════════════════════════════════════
+// CLAUDE API
+// ══════════════════════════════════════════════
+async function callClaude(systemPrompt, userMessage, maxTokens = 600) {
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: maxTokens,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userMessage }]
+    })
+  });
+  if (!resp.ok) throw new Error('API request failed: ' + resp.status);
+  const data = await resp.json();
+  const text = data.content?.[0]?.text;
+  if (!text) throw new Error('Empty response from API');
+  return text;
+}
+
+// ══════════════════════════════════════════════
+// DIALOG SYSTEM
+// ══════════════════════════════════════════════
+async function startDialog(topic, btnEl) {
+  state.currentTopic = topic;
+  state.dialogStep = 0;
+  state.dialogMessages = [];
+  state.isLoading = true;
+
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  const history = document.getElementById('dialogHistory');
+  history.style.display = 'flex';
+  history.innerHTML = '';
+
+  setBubble('<div class="typing-dots"><span></span><span></span><span></span></div>', '');
+  document.getElementById('inputArea').style.display = 'none';
+  document.getElementById('dialogControls').style.display = 'none';
+  document.getElementById('dialogFeedback').className = 'feedback-box';
+
+  const topicInstructions = {
+    greeting: 'тема: знакомство и приветствия. Учащаяся должна представиться, спросить как дела.',
+    shop: 'тема: магазин. Учащаяся покупает продукты, спрашивает цену.',
+    doctor: 'тема: визит к врачу. Учащаяся описывает симптомы.',
+    transport: 'тема: транспорт. Учащаяся спрашивает дорогу и покупает билет.',
+    family: 'тема: семья. Учащаяся рассказывает о своей семье.',
+    weather: 'тема: погода. Обсуждение погоды и планов.'
+  };
+
+  const systemPrompt = `Ты — Катержина, дружелюбный репетитор чешского языка для русскоязычной пожилой женщины (70 лет), которая учит чешский с нуля.
+
+ПРАВИЛА:
+- Веди диалог на чешском языке, но ВСЕГДА давай перевод на русский в скобках
+- Используй ПРОСТЫЕ слова, короткие предложения
+- Будь очень терпеливой, добродушной, хвали за любую попытку
+- Формат КАЖДОЙ реплики: 
+  CZ: [чешская фраза]
+  RU: [перевод на русский]
+  PROMPT: [подсказка что ответить]
+- Сейчас ${topicInstructions[topic]}
+- Начни диалог первой фразой приветствия и вступлением в тему`;
+
+  try {
+    const response = await callClaude(systemPrompt, 'Начни диалог', 400);
+    state.isLoading = false;
+    displayTutorMessage(response);
+    state.dialogMessages.push({ role: 'assistant', content: response });
+    document.getElementById('inputArea').style.display = 'block';
+  } catch (e) {
+    state.isLoading = false;
+    setBubble('Ошибка соединения. Проверьте интернет.', '');
+  }
+}
+
+function displayTutorMessage(text) {
+  // Parse CZ / RU from response
+  const czMatch = text.match(/CZ:\s*(.+?)(?:\n|$)/);
+  const ruMatch = text.match(/RU:\s*(.+?)(?:\n|$)/);
+  const promptMatch = text.match(/PROMPT:\s*(.+?)(?:\n|$)/);
+
+  const czText = czMatch ? czMatch[1].trim() : text.split('\n')[0];
+  const ruText = ruMatch ? ruMatch[1].trim() : '';
+  const promptText = promptMatch ? promptMatch[1].trim() : '';
+
+  setBubble(czText, ruText, promptText);
+
+  // Add to history
+  addMsgToHistory('tutor', czText, ruText);
+
+  // Speak
+  speak(czText, 0.85);
+}
+
+function setBubble(czText, ruText, hint = '') {
+  const bubble = document.getElementById('speechBubble');
+  if (czText.includes('typing-dots')) {
+    bubble.innerHTML = czText;
+    return;
+  }
+  bubble.innerHTML = `
+    <div class="cz-text">${czText}</div>
+    ${ruText ? `<div class="ru-text">${ruText}</div>` : ''}
+    ${hint ? `<div style="font-size:12px;color:var(--accent2);margin-top:6px;">💡 ${hint}</div>` : ''}
+  `;
+}
+
+function addMsgToHistory(role, cz, ru) {
+  const history = document.getElementById('dialogHistory');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `<div class="msg-cz">${cz}</div>${ru ? `<div class="msg-ru">${ru}</div>` : ''}`;
+  history.appendChild(div);
+  history.scrollTop = history.scrollHeight;
+}
+
+async function continueDialog() {
+  if (!state.recognizedAnswer) return;
+  const answer = state.recognizedAnswer;
+  state.recognizedAnswer = null;
+
+  document.getElementById('dialogControls').style.display = 'none';
+  document.getElementById('dialogFeedback').className = 'feedback-box';
+  document.getElementById('inputArea').style.display = 'none';
+  setBubble('<div class="typing-dots"><span></span><span></span><span></span></div>', '');
+
+  addMsgToHistory('student', answer, '');
+  state.dialogMessages.push({ role: 'user', content: answer });
+
+  const history = state.dialogMessages.map(m =>
+    `${m.role === 'assistant' ? 'Катержина' : 'Ученица'}: ${m.content}`
+  ).join('\n');
+
+  const systemPrompt = `Ты — Катержина, репетитор чешского для пожилой русскоязычной женщины.
+
+История диалога:
+${history}
+
+Ответь на реплику ученицы:
+1. Сначала ОЦЕНИ её ответ (был ли он правильным, поправь ошибки мягко)
+2. Продолжи диалог следующей фразой
+
+Формат:
+ОЦЕНКА: [по-русски: похвала + мягкое исправление если нужно]
+CZ: [твоя следующая реплика на чешском]
+RU: [перевод]
+PROMPT: [подсказка что ответить]`;
+
+  try {
+    const response = await callClaude(systemPrompt, answer, 500);
+    
+    // Show evaluation
+    const evalMatch = response.match(/ОЦЕНКА:\s*(.+?)(?:\n|CZ:|$)/s);
+    if (evalMatch) {
+      const evalText = evalMatch[1].trim();
+      const fb = document.getElementById('dialogFeedback');
+      const isGood = evalText.includes('правильно') || evalText.includes('молодец') || evalText.includes('отлично') || evalText.includes('хорошо');
+      fb.className = `feedback-box ${isGood ? 'success' : 'info'}`;
+      fb.innerHTML = `<h4>${isGood ? '✅ Отлично!' : '💡 Оценка:'}</h4>${evalText}`;
+      if (isGood) addXP(10);
+    }
+
+    displayTutorMessage(response);
+    state.dialogMessages.push({ role: 'assistant', content: response });
+    document.getElementById('inputArea').style.display = 'block';
+  } catch (e) {
+    setBubble('Ошибка соединения.', '');
+  }
+}
+
+function endDialog() {
+  state.dialogsCompleted++;
+  addXP(50);
+  showToast('Диалог завершён! +50 XP 🎉');
+  document.getElementById('dialogHistory').innerHTML = '';
+  document.getElementById('dialogHistory').style.display = 'none';
+  document.getElementById('inputArea').style.display = 'none';
+  document.getElementById('dialogControls').style.display = 'none';
+  document.getElementById('dialogFeedback').className = 'feedback-box';
+  setBubble('Dobrý den! Jsem Kateřina.', 'Добрый день! Я Катержина.');
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+}
+
+function repeatLastPhrase() {
+  const bubble = document.getElementById('speechBubble');
+  const czEl = bubble.querySelector('.cz-text');
+  if (czEl) speak(czEl.textContent, 0.7);
+}
+
+// ══════════════════════════════════════════════
+// SPEECH RECOGNITION
+// ══════════════════════════════════════════════
+function initRecognition(onResult, onEnd) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Распознавание речи не поддерживается'); return null; }
+  const rec = new SR();
+  rec.lang = 'cs-CZ';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.onresult = (e) => {
+    const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
+    onResult(transcript, e.results[e.results.length - 1].isFinal);
+  };
+  rec.onend = () => { state.isRecording = false; onEnd(); };
+  rec.onerror = (e) => {
+    state.isRecording = false;
+    if (e.error === 'not-allowed' || e.error === 'permission-denied') {
+      showToast('⚠️ Нужно разрешить доступ к микрофону в настройках браузера');
+    } else if (e.error === 'no-speech') {
+      showToast('Не расслышала. Попробуйте ещё раз 🎤');
+    } else if (e.error !== 'aborted') {
+      showToast('Проблема с распознаванием речи. Попробуйте снова');
+    }
+    onEnd();
+  };
+  return rec;
+}
+
+function toggleMic() {
+  if (state.isRecording) {
+    state.recognition?.stop();
+    return;
+  }
+  state.recognition = initRecognition(
+    (text, isFinal) => {
+      const el = document.getElementById('recognizedText');
+      el.textContent = text;
+      el.classList.remove('placeholder');
+      if (isFinal) { state.recognizedAnswer = text; }
+    },
+    () => {
+      document.getElementById('micBtn').classList.remove('recording');
+      document.getElementById('micLabel').textContent = 'Нажмите для ответа';
+      state.isRecording = false;
+      if (state.recognizedAnswer) {
+        document.getElementById('dialogControls').style.display = 'flex';
+      }
+    }
+  );
+  if (!state.recognition) return;
+  state.isRecording = true;
+  state.recognition.start();
+  document.getElementById('micBtn').classList.add('recording');
+  document.getElementById('micLabel').textContent = '🔴 Говорите...';
+}
+
+function sendTextAnswer() {
+  const text = document.getElementById('recognizedText').textContent;
+  if (text && !text.includes('Нажмите')) {
+    state.recognizedAnswer = text;
+    document.getElementById('dialogControls').style.display = 'flex';
+    continueDialog();
+  }
+}
+
+// ══════════════════════════════════════════════
+// PRONUNCIATION
+// ══════════════════════════════════════════════
+function renderPronunCard() {
+  const w = pronunWords[state.pronunIndex];
+  document.getElementById('pronunWord').textContent = w.word;
+  document.getElementById('pronunTrans').textContent = w.trans;
+  document.getElementById('pronunMeaning').textContent = '🇷🇺 ' + w.meaning;
+
+  const syl = document.getElementById('pronunSyllables');
+  syl.innerHTML = w.syllables.map((s, i) =>
+    `<div class="syllable ${i === w.stressed ? 'stressed' : ''}" onclick="speak('${s}', 0.6)">${s}${i === w.stressed ? '́' : ''}</div>`
+  ).join('');
+}
+
+function playPronun(rate) {
+  const w = pronunWords[state.pronunIndex];
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  speak(w.word, rate);
+}
+
+function nextWord() {
+  state.pronunIndex = (state.pronunIndex + 1) % pronunWords.length;
+  renderPronunCard();
+  document.getElementById('pronunFeedback').className = 'feedback-box';
+}
+
+function prevWord() {
+  state.pronunIndex = (state.pronunIndex - 1 + pronunWords.length) % pronunWords.length;
+  renderPronunCard();
+  document.getElementById('pronunFeedback').className = 'feedback-box';
+}
+
+let pronunRecognition = null;
+function togglePronunMic() {
+  if (state.isRecording) {
+    pronunRecognition?.stop();
+    return;
+  }
+  const word = pronunWords[state.pronunIndex].word;
+  pronunRecognition = initRecognition(
+    (text, isFinal) => {
+      if (isFinal) checkPronunciation(text, word);
+    },
+    () => {
+      document.getElementById('pronunMicBtn').textContent = '🎤';
+      state.isRecording = false;
+    }
+  );
+  if (!pronunRecognition) return;
+  state.isRecording = true;
+  pronunRecognition.start();
+  document.getElementById('pronunMicBtn').textContent = '🔴';
+}
+
+function checkPronunciation(said, target) {
+  const fb = document.getElementById('pronunFeedback');
+  const saidClean = said.toLowerCase().trim().replace(/[.,!?]/g, '');
+  const targetClean = target.toLowerCase().trim();
+
+  if (saidClean === targetClean || saidClean.includes(targetClean) || targetClean.includes(saidClean)) {
+    fb.className = 'feedback-box success';
+    fb.innerHTML = '<h4>✅ Отлично!</h4>Произношение распознано верно!';
+    addXP(15);
+  } else {
+    const similarity = calcSimilarity(saidClean, targetClean);
+    if (similarity > 0.6) {
+      fb.className = 'feedback-box info';
+      fb.innerHTML = `<h4>👍 Почти верно!</h4>Вы сказали: «${said}»<br>Попробуйте ещё раз!`;
+      addXP(5);
+    } else {
+      fb.className = 'feedback-box error';
+      fb.innerHTML = `<h4>🔄 Попробуйте ещё раз</h4>Вы сказали: «${said}»<br>Нажмите 🐢 и повторите медленно.`;
+    }
+  }
+}
+
+function calcSimilarity(a, b) {
+  if (a === b) return 1;
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  if (longer.length === 0) return 1;
+  let matches = 0;
+  for (let c of shorter) if (longer.includes(c)) matches++;
+  return matches / longer.length;
+}
+
+// ══════════════════════════════════════════════
+// TASK SYSTEM
+// ══════════════════════════════════════════════
+const tasks = [
+  { cz: 'Představte se česky: jméno, věk, kde bydlíte.', ru: 'Представьтесь по-чешски: имя, возраст, где живёте.', hint: 'Jmenuji se... Je mi... let. Bydlím v...' },
+  { cz: 'Řekněte, co ráda děláte ve volném čase.', ru: 'Расскажите, что вы любите делать в свободное время.', hint: 'Ráda... čtu/vařím/procházím se...' },
+  { cz: 'Popište svůj den: co děláte ráno, odpoledne, večer.', ru: 'Опишите свой день: что вы делаете утром, днём, вечером.', hint: 'Ráno vstávám... Odpoledne... Večer...' },
+  { cz: 'Řekněte, co jste jedla na snídani.', ru: 'Расскажите, что вы ели на завтрак.', hint: 'Snědla jsem... Dala jsem si...' },
+  { cz: 'Popište vaše město nebo vesnici.', ru: 'Опишите ваш город или деревню.', hint: 'Bydlím v... Je to malé/velké město. Jsou tam...' },
+  { cz: 'Řekněte tři věci, které máte ráda.', ru: 'Назовите три вещи, которые вам нравятся.', hint: 'Mám ráda... , ... a ...' },
+  { cz: 'Popište počasí dnes.', ru: 'Опишите погоду сегодня.', hint: 'Dnes je... Svítí slunce/Prší... Je teplo/zima...' },
+  { cz: 'Řekněte, co chcete koupit v obchodě.', ru: 'Скажите, что вы хотите купить в магазине.', hint: 'Potřebuji koupit... Chci... Prosím...' },
+];
+
+function getNewTask() {
+  const task = tasks[Math.floor(Math.random() * tasks.length)];
+  state.currentTask = task;
+  document.getElementById('taskText').textContent = task.ru;
+  document.getElementById('taskHint').innerHTML = `<strong>Задание на чешском:</strong> ${task.cz}<br><em>Подсказка: ${task.hint}</em>`;
+  document.getElementById('taskFeedback').className = 'feedback-box';
+  document.getElementById('taskRecognized').textContent = 'Говорите по-чешски или напишите ответ...';
+  document.getElementById('taskRecognized').classList.add('placeholder');
+  document.getElementById('taskTextInput').value = '';
+}
+
+function playTaskTTS() {
+  if (state.currentTask) speak(state.currentTask.cz, 0.8);
+}
+
+let taskRecognition = null;
+function toggleTaskMic() {
+  if (state.isRecording) { taskRecognition?.stop(); return; }
+  taskRecognition = initRecognition(
+    (text, isFinal) => {
+      const el = document.getElementById('taskRecognized');
+      el.textContent = text;
+      el.classList.remove('placeholder');
+    },
+    () => {
+      document.getElementById('taskMicBtn').textContent = '🎤';
+      state.isRecording = false;
+    }
+  );
+  if (!taskRecognition) return;
+  state.isRecording = true;
+  taskRecognition.start();
+  document.getElementById('taskMicBtn').textContent = '🔴';
+}
+
+async function checkTaskAnswer() {
+  const spoken = document.getElementById('taskRecognized').textContent;
+  const typed = document.getElementById('taskTextInput').value;
+  const answer = typed.trim() || spoken;
+
+  if (!state.currentTask || !answer || answer.includes('Говорите')) {
+    showToast('Сначала дайте ответ голосом или текстом');
+    return;
+  }
+
+  const fb = document.getElementById('taskFeedback');
+  fb.className = 'feedback-box info';
+  fb.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+
+  const systemPrompt = `Ты — Катержина, доброжелательный репетитор чешского для пожилой русскоязычной женщины (70 лет).
+
+Задание было: "${state.currentTask.cz}" (по-русски: ${state.currentTask.ru})
+
+Ответ ученицы: "${answer}"
+
+Оцени ответ:
+1. Был ли он на чешском?
+2. Отвечал ли на задание?
+3. Были ли грамматические ошибки?
+
+Дай развёрнутую обратную связь по-русски:
+- Начни с похвалы (найди что-то хорошее!)
+- Мягко укажи на ошибки если есть
+- Дай правильный вариант
+- Будь очень поддерживающей — это пожилой человек который только учится!
+
+Формат:
+БАЛЛ: [от 1 до 5 звёздочек]
+ОТЗЫВ: [развёрнутый добрый комментарий]
+ПРАВИЛЬНЫЙ_ВАРИАНТ: [пример правильного ответа на чешском с переводом]`;
+
+  try {
+    const response = await callClaude(systemPrompt, answer, 600);
+    
+    const scoreMatch = response.match(/БАЛЛ:\s*([★⭐1-5].+?)(?:\n|$)/);
+    const reviewMatch = response.match(/ОТЗЫВ:\s*(.+?)(?:ПРАВИЛЬНЫЙ_ВАРИАНТ:|$)/s);
+    const correctMatch = response.match(/ПРАВИЛЬНЫЙ_ВАРИАНТ:\s*(.+?)$/s);
+
+    const score = scoreMatch ? scoreMatch[1].trim() : '⭐⭐⭐';
+    const review = reviewMatch ? reviewMatch[1].trim() : response;
+    const correct = correctMatch ? correctMatch[1].trim() : '';
+
+    const isGood = response.includes('отлично') || response.includes('хорошо') || response.includes('молодец') || response.includes('правильно');
+    fb.className = `feedback-box ${isGood ? 'success' : 'info'}`;
+    fb.innerHTML = `
+      <h4>${score}</h4>
+      <p>${review}</p>
+      ${correct ? `<p style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.1);"><strong>Пример:</strong> ${correct}</p>` : ''}
+    `;
+
+    state.tasksCompleted++;
+    addXP(isGood ? 30 : 15);
+    showToast(isGood ? '🌟 Отлично! +30 XP' : '💪 Хорошая попытка! +15 XP');
+
+  } catch (e) {
+    fb.className = 'feedback-box error';
+    fb.innerHTML = 'Ошибка соединения. Проверьте интернет.';
+  }
+}
+
+// ══════════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════════
+function addXP(amount) {
+  state.xp += amount;
+  document.getElementById('xpDisplay').textContent = `⭐ ${state.xp} XP`;
+}
+
+function updateProgressScreen() {
+  document.getElementById('stat-xp').textContent = state.xp;
+  document.getElementById('stat-dialogs').textContent = state.dialogsCompleted;
+  document.getElementById('stat-tasks').textContent = state.tasksCompleted;
+
+  const total = Math.min(100, state.xp / 5);
+  document.getElementById('totalBar').style.width = total + '%';
+
+  const levels = [
+    [0, 'Начинаем путь!'], [20, 'Делаю первые шаги'], [40, 'Набираю скорость'],
+    [60, 'Уже неплохо!'], [80, 'Большой прогресс!'], [100, 'Отличные успехи! 🎉']
+  ];
+  const level = levels.reverse().find(l => total >= l[0]);
+  document.getElementById('totalLabel').textContent = level[1];
+
+  const topicDiv = document.getElementById('topicProgress');
+  topicDiv.innerHTML = Object.entries(topicNames).map(([k, v]) => `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span>${v}</span>
+        <span style="color:var(--text-soft)">0%</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%"></div></div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderPronunCard();
+getNewTask();
+
+// Welcome speech after a small delay
+setTimeout(() => {
+  speak('Dobrý den! Jsem Kateřina. Vítejte!', 0.85);
+}, 800);
+</script>
+</body>
+</html>
